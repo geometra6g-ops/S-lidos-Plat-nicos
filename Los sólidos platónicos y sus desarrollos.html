@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Los sólidos platónicos y sus desarrollos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: estudio tranquilo de noche, preciso, en voseo
+   IDEA: cajas de cartón que se abren sobre la mesa hasta quedar planas
+   PICTURE: el sólido en 3D apoyado sobre una cara, desplegándose en su desarrollo
+   COLOUR and TYPE: azul noche; un color por sólido (coral, lavanda, turquesa, ámbar, verde); Inter
+   LAYOUT: título, pestañas, visor 3D a la izquierda con su barra, panel a la derecha; en celular se apilan */
+:root{color-scheme:dark;--bg:#0d111a;--panel:#131925;--line:#242d3d;--ink:#e8ebf2;--mute:#8a93a6;--coral:#ff7a59;--lav:#e1e4ff;--ok:#5fd39b;--bad:#ff5d5d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:28px 28px;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1200px;margin:auto;padding:22px max(4vw,14px) 48px}
+h1{font-size:clamp(26px,4vw,36px);line-height:1.08;margin:0;font-weight:700;text-wrap:balance}
+h3{font-size:19px;margin:26px 0 10px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 18px}
+.tab,.btn,.opt{font:inherit;cursor:pointer;border:1px solid #2a3344;background:#161c28;color:#cfd5e1;border-radius:10px}
+.tab{padding:0 14px;min-height:42px;font-size:14px}
+.tab[aria-selected=true],.opt.on{background:var(--lav);color:#121826;border-color:var(--lav)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--coral);outline-offset:2px}
+.grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:800px){.grid{grid-template-columns:minmax(0,1fr)}}
+.left{display:flex;flex-direction:column;gap:8px}
+.fig{position:relative;background:radial-gradient(ellipse at 50% 65%,#1a2233,#0f141f 70%);border:1px solid var(--line);border-radius:14px;aspect-ratio:1.2/1;overflow:hidden}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.tag{position:absolute;top:10px;left:14px;right:14px;font-size:13px;color:var(--mute);font-weight:600;pointer-events:none}
+.side{display:flex;flex-direction:column;gap:10px}
+.small{font-size:13px;color:var(--mute)}
+h2{font-size:22px;margin:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px 14px;font-size:14.5px}
+.card h4{margin:0 0 3px;font-size:13px;color:var(--mute);font-weight:600}
+.card.key{background:var(--lav);color:#151b2a;border-color:var(--lav)}.card.key h4{color:#50577a}
+.btn{min-height:44px;padding:0 16px;font-weight:600;font-size:15px}
+.btn.pri{background:var(--coral);border-color:var(--coral);color:#fff}
+.row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.opt{min-height:40px;padding:0 12px;font-size:14px}
+.sol{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.sol .opt{padding:6px 4px;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px}
+@media(max-width:480px){.sol .opt{font-size:11.5px}}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center}
+.stats b{display:block;font-size:24px;line-height:1.1}.stats span{font-size:12px;color:var(--mute)}
+input[type=range]{flex:1;accent-color:var(--coral);height:32px;min-width:120px}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:7px 8px;border-bottom:1px solid #2a3344;text-align:left}th{color:var(--mute);font-weight:600}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+.cases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.cases .opt{font-size:13px;padding:6px 8px;line-height:1.25}
+.ok{color:var(--ok)}.no{color:var(--bad)}
+.modal{position:fixed;inset:0;background:#0d111af2;display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.modal.on{display:flex}.modal .box{background:#fff;border-radius:12px;max-width:900px;width:100%;max-height:92vh;display:flex;flex-direction:column;overflow:hidden}
+.modal .bar{display:flex;gap:8px;padding:10px;background:#131925;flex-wrap:wrap;align-items:center}
+.modal svg{width:100%;height:auto;max-height:76vh;background:#fff}
+.pane[hidden]{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 style="margin-bottom:18px">Los cinco sólidos platónicos, armados y desarmados</h1>
+
+  <section class="pane" id="p-solidos">
+    <div class="grid">
+      <div class="left">
+        <div class="fig"><canvas id="cvS"></canvas><div class="tag" id="tagS">Arrastrá para girar · pellizcá o usá la rueda para acercar</div></div>
+        <div class="row"><b style="font-size:14px">Desarmar</b><input type="range" id="tS" min="0" max="1" step="0.005" value="0" aria-label="Desarmar el sólido"><button class="btn pri" id="plS">Desarmar</button></div>
+        <div class="row"><button class="opt" id="nxS">Otro desarrollo</button><button class="opt" id="vtS">Marcar un vértice</button><button class="opt" id="topS">Ver desde arriba</button><button class="opt" id="tplS">Plantilla para recortar</button></div>
+      </div>
+      <div class="side">
+        <div class="sol" id="solS"></div>
+        <div class="card"><h2 id="nmS"></h2><div class="small" id="fcS" style="margin-top:2px"></div>
+          <div class="stats" style="margin-top:10px"><div><b id="cF"></b><span>caras</span></div><div><b id="cV"></b><span>vértices</span></div><div><b id="cE"></b><span>aristas</span></div><div><b id="cX"></b><span>V − A + C</span></div></div></div>
+        <div class="card" id="vxS"></div>
+        <div class="card" id="dvS"></div>
+        <div class="card"><h4>Dónde aparece</h4><div id="exS"></div></div>
+      </div>
+    </div>
+    <h3>Los cinco, comparados</h3>
+    <div class="card scroll"><table id="tbS"></table></div>
+  </section>
+
+</div>
+<div class="modal" id="mdl"><div class="box"><div class="bar"><b style="color:#e8ebf2;flex:1" id="mdlT"></b><button class="btn pri" id="dlT">Descargar SVG</button><button class="btn" id="clT">Cerrar</button></div><div id="mdlS" style="overflow:auto"></div></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fmt=(n,d=2)=>{const f=10**d,r=Math.round(n*f)/f;return String(r).replace('.',',')};
+const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
+const PHI=(1+Math.sqrt(5))/2,iP=1/PHI;
+
+/* ---------- datos ---------- */
+const RAW={tetra:[[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]],cubo:[],octa:[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]],dodeca:[],icosa:[]};
+for(const a of[-1,1])for(const b of[-1,1]){for(const c of[-1,1]){RAW.cubo.push([a,b,c]);RAW.dodeca.push([a,b,c])}
+  RAW.icosa.push([0,a,b*PHI],[a,b*PHI,0],[b*PHI,0,a]);RAW.dodeca.push([0,a*iP,b*PHI],[a*iP,b*PHI,0],[b*PHI,0,a*iP])}
+const SOL={
+ tetra:{n:'Tetraedro',col:'#ff7a59',face:'4 triángulos equiláteros',k:3,poly:3,dual:'tetra',nets:2,el:'el fuego',ex:'La molécula de metano tiene forma de tetraedro: el carbono en el centro y un hidrógeno en cada vértice. También es el dado de 4 caras (D4).'},
+ cubo:{n:'Cubo (hexaedro)',col:'#b8c0ff',face:'6 cuadrados',k:3,poly:4,dual:'octa',nets:11,el:'la tierra',ex:'Los cristales de sal común (halita) crecen como cubitos. Es el dado de siempre (D6).'},
+ octa:{n:'Octaedro',col:'#4fd1c5',face:'8 triángulos equiláteros',k:4,poly:3,dual:'cubo',nets:11,el:'el aire',ex:'La fluorita se parte naturalmente en octaedros, y algunos cristales de diamante crecen con esta forma. Dado D8.'},
+ dodeca:{n:'Dodecaedro',col:'#f5c451',face:'12 pentágonos regulares',k:3,poly:5,dual:'icosa',nets:43380,el:'el universo',ex:'Es el dado de 12 caras (D12). Hay cristales de pirita con 12 caras pentagonales, aunque esos pentágonos no son regulares.'},
+ icosa:{n:'Icosaedro',col:'#8bd17c',face:'20 triángulos equiláteros',k:5,poly:3,dual:'dodeca',nets:43380,el:'el agua',ex:'Muchos virus (por ejemplo, los adenovirus) tienen una cápside con forma de icosaedro. Dado D20.'}
+};
+const KEYS=['tetra','cubo','octa','dodeca','icosa'];
+const ANG=n=>(n-2)*180/n;
+const v3={sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cr:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],nz:a=>{const l=Math.hypot(...a);return a.map(x=>x/l)}};
+function hull(V0){let e0=1e9;for(let i=0;i<V0.length;i++)for(let j=i+1;j<V0.length;j++)e0=Math.min(e0,Math.hypot(...v3.sub(V0[i],V0[j])));
+  const V=V0.map(p=>p.map(x=>x/e0)),F=[],seen=new Set();
+  for(let i=0;i<V.length;i++)for(let j=i+1;j<V.length;j++)for(let q=j+1;q<V.length;q++){let n=v3.cr(v3.sub(V[j],V[i]),v3.sub(V[q],V[i]));if(Math.hypot(...n)<1e-9)continue;n=v3.nz(n);
+    const d=v3.dot(n,V[i]);let pos=0,neg=0;const on=[];V.forEach((p,m)=>{const t=v3.dot(n,p)-d;if(t>1e-6)pos++;else if(t<-1e-6)neg++;else on.push(m)});
+    if(pos&&neg)continue;if(pos)n=n.map(x=>-x);const key=on.join(',');if(seen.has(key))continue;seen.add(key);
+    const c=[0,1,2].map(a=>on.reduce((s,m)=>s+V[m][a],0)/on.length),u=v3.nz(v3.sub(V[on[0]],c)),w=v3.cr(n,u);
+    F.push(on.slice().sort((x,y)=>{const px=v3.sub(V[x],c),py=v3.sub(V[y],c);return Math.atan2(v3.dot(px,w),v3.dot(px,u))-Math.atan2(v3.dot(py,w),v3.dot(py,u))}))}
+  return{V,F}}
+const GEO={};KEYS.forEach(k=>{const h=hull(RAW[k]);
+  /* apoyar la cara 0 sobre el piso (y = 0), mirando hacia abajo */
+  const f0=h.F[0],P=f0.map(i=>V3(...h.V[i])),c=P.reduce((a,p)=>a.add(p),V3(0,0,0)).divideScalar(P.length),n=V3().subVectors(P[1],P[0]).cross(V3().subVectors(P[2],P[0])).normalize();
+  const q=new THREE.Quaternion().setFromUnitVectors(n,V3(0,-1,0));const V=h.V.map(p=>V3(...p).sub(c).applyQuaternion(q));
+  const E=new Map();h.F.forEach((f,fi)=>f.forEach((a,i)=>{const b=f[(i+1)%f.length],key=a<b?a+'-'+b:b+'-'+a;if(!E.has(key))E.set(key,[]);E.get(key).push(fi)}));
+  GEO[k]={V,F:h.F,E}});
+
+/* ---------- vista 3D ---------- */
+function makeView(canvas,cam){
+  const r=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});r.setPixelRatio(Math.min(2,devicePixelRatio||1));
+  const scene=new THREE.Scene();scene.add(new THREE.HemisphereLight('#e6ebff','#20283a',.9));
+  const d1=new THREE.DirectionalLight('#ffffff',.9);d1.position.set(3,6,4);scene.add(d1);const d2=new THREE.DirectionalLight('#9fb0ff',.4);d2.position.set(-4,-2,-3);scene.add(d2);
+  const camera=new THREE.PerspectiveCamera(35,1,.05,200);camera.position.set(...cam);
+  const ctl=new THREE.OrbitControls(camera,canvas);ctl.enableDamping=true;ctl.dampingFactor=.08;ctl.minDistance=1;ctl.maxDistance=40;ctl.autoRotate=!reduce;ctl.autoRotateSpeed=.7;
+  canvas.addEventListener('pointerdown',()=>ctl.autoRotate=false);
+  const fit=()=>{const w=canvas.clientWidth,h=canvas.clientHeight;if(!w)return;r.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()};
+  new ResizeObserver(fit).observe(canvas);fit();return{r,scene,camera,ctl,canvas}}
+function fitDist(view,radius){const cam=view.camera,v=cam.fov*Math.PI/360,h=Math.atan(Math.tan(v)*cam.aspect);return radius/Math.sin(Math.min(v,h))}
+
+/* ---------- armar y desarmar ---------- */
+const vS=makeView($('cvS'),[2.4,2,2.8]);
+const grid=new THREE.GridHelper(30,30,'#2b3448','#1c2333');grid.position.y=-.002;vS.scene.add(grid);
+const S={k:'cubo',t:0,play:null,tree:null,group:null,faces:[],mark:false,seed:0};
+function rnd(seed){let s=seed*9301+49297;return()=>(s=(s*9301+49297)%233280)/233280}
+function buildTree(k,seed){const G=GEO[k],nF=G.F.length,adj=G.F.map(()=>[]);
+  for(const[key,fs]of G.E){const[a,b]=key.split('-').map(Number);adj[fs[0]].push([fs[1],a,b]);adj[fs[1]].push([fs[0],a,b])}
+  const par=Array(nF).fill(-1),edge=Array(nF).fill(null),seen=Array(nF).fill(false);seen[0]=true;const order=[0];
+  if(!seed){const q=[0];while(q.length){const f=q.shift();for(const[g,a,b]of adj[f])if(!seen[g]){seen[g]=true;par[g]=f;edge[g]=[a,b];q.push(g);order.push(g)}}}
+  else{const r=rnd(seed),st=[0];while(st.length){const f=st[st.length-1],opts=adj[f].filter(([g])=>!seen[g]);if(!opts.length){st.pop();continue}const[g,a,b]=opts[Math.floor(r()*opts.length)];seen[g]=true;par[g]=f;edge[g]=[a,b];st.push(g);order.push(g)}}
+  const N=G.F.map(f=>{const P=f.map(i=>G.V[i]);return V3().subVectors(P[1],P[0]).cross(V3().subVectors(P[2],P[0])).normalize()});
+  const hinge=G.F.map((f,fi)=>{if(par[fi]<0)return null;const[a,b]=edge[fi],pa=G.V[a],ax=V3().subVectors(G.V[b],pa).normalize(),phi=Math.acos(Math.max(-1,Math.min(1,N[fi].dot(N[par[fi]]))));
+    const test=N[fi].clone().applyAxisAngle(ax,phi);return{pa,ax,ang:test.dot(N[par[fi]])>.999?phi:-phi}});
+  return{par,edge,order,hinge}}
+function mats(T,t){const G=GEO[S.k],M=[];for(const fi of T.order){const h=T.hinge[fi];if(!h){M[fi]=new THREE.Matrix4();continue}
+  const R=new THREE.Matrix4().makeTranslation(h.pa.x,h.pa.y,h.pa.z).multiply(new THREE.Matrix4().makeRotationAxis(h.ax,h.ang*t)).multiply(new THREE.Matrix4().makeTranslation(-h.pa.x,-h.pa.y,-h.pa.z));
+  M[fi]=M[T.par[fi]].clone().multiply(R)}return M}
+function radiusAt(t){const G=GEO[S.k],M=mats(S.tree,t),pts=[];G.F.forEach((f,fi)=>f.forEach(i=>pts.push(G.V[i].clone().applyMatrix4(M[fi]))));const b=new THREE.Box3().setFromPoints(pts),s=b.getBoundingSphere(new THREE.Sphere());return s}
+let sph0,sph1;
+function buildSolid(){if(S.group){vS.scene.remove(S.group);S.group.traverse(o=>{if(o.geometry)o.geometry.dispose()})}
+  const G=GEO[S.k],col=new THREE.Color(SOL[S.k].col);S.tree=buildTree(S.k,S.seed);S.group=new THREE.Group();S.faces=[];
+  const vmark=G.F[0][0];
+  G.F.forEach((f,fi)=>{const pos=[];for(let i=1;i<f.length-1;i++)for(const j of[0,i,i+1])pos.push(G.V[f[j]].x,G.V[f[j]].y,G.V[f[j]].z);
+    const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.computeVertexNormals();
+    const c=col.clone().offsetHSL(0,0,((fi*37)%7-3)*.025),mk=f.includes(vmark);
+    const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:c,roughness:.55,metalness:.05,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}));
+    m.userData={c,mk};const ln=[];f.forEach((a,i)=>{const b=f[(i+1)%f.length];ln.push(G.V[a].x,G.V[a].y,G.V[a].z,G.V[b].x,G.V[b].y,G.V[b].z)});
+    const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(ln,3));const l=new THREE.LineSegments(lg,new THREE.LineBasicMaterial({color:'#0d111a'}));
+    const g=new THREE.Group();g.add(m);g.add(l);g.matrixAutoUpdate=false;S.group.add(g);S.faces.push(g)});
+  const dot=new THREE.Mesh(new THREE.SphereGeometry(.045,16,12),new THREE.MeshBasicMaterial({color:'#ffffff'}));dot.position.copy(G.V[vmark]);S.faces[0].add(dot);S.dot=dot;
+  vS.scene.add(S.group);sph0=radiusAt(0);sph1=radiusAt(1);applyT(S.t,true);markV()}
+function applyT(t,cam){S.t=t;$('tS').value=t;const M=mats(S.tree,t);S.faces.forEach((g,fi)=>g.matrix.copy(M[fi]));
+  $('plS').textContent=t>.5?'Armar':'Desarmar';
+  if(cam){const e=t*t*(3-2*t),c=sph0.center.clone().lerp(sph1.center,e),r=sph0.radius+(sph1.radius-sph0.radius)*e,d=fitDist(vS,r*1.08),dir=vS.camera.position.clone().sub(vS.ctl.target).normalize();
+    vS.ctl.target.copy(c);vS.camera.position.copy(c).addScaledVector(dir,d)}
+  $('tagS').textContent=t<.01?'Armado · arrastrá para girar':t>.99?`Desarrollo plano: ${GEO[S.k].F.length} ${SOL[S.k].poly===3?'triángulos':SOL[S.k].poly===4?'cuadrados':'pentágonos'} unidos por sus lados`:'Desplegando las caras sobre la mesa'}
+function markV(){S.faces.forEach(g=>{const m=g.children[0];m.material.color.copy(S.mark&&m.userData.mk?new THREE.Color('#ffffff'):m.userData.c)});S.dot.visible=S.mark;$('vtS').classList.toggle('on',S.mark)}
+function infoS(){const s=SOL[S.k],G=GEO[S.k],F=G.F.length,Vn=G.V.length,E=G.E.size,a=ANG(s.poly),sum=s.k*a;
+  $('nmS').textContent=s.n;$('fcS').textContent=`Caras: ${s.face}`;$('cF').textContent=F;$('cV').textContent=Vn;$('cE').textContent=E;$('cX').textContent=Vn-E+F;
+  $('vxS').innerHTML=`<h4>En cada vértice</h4>Se juntan <b>${s.k} ${s.poly===3?'triángulos':s.poly===4?'cuadrados':'pentágonos'}</b>: ${Array(s.k).fill(a+'°').join(' + ')} = <b>${sum}°</b>. Faltan <b>${360-sum}°</b> para 360°, y ese hueco es el que deja doblar las caras para cerrar la punta. Tocá “Marcar un vértice” y desarmá: vas a ver el hueco en el plano.`;
+  $('dvS').innerHTML=`<h4>Desarrollos posibles</h4>El ${s.n.split(' ')[0].toLowerCase()} tiene <b>${s.nets.toLocaleString('es-AR')}</b> desarrollos planos distintos (sin contar giros ni reflejos). Tocá “Otro desarrollo” para ver más.`;
+  $('exS').textContent=s.ex+` Platón lo asoció con ${s.el}.`;
+  document.querySelectorAll('[data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===S.k))}
+function iconS(k){const s=SOL[k],n=s.poly,R=9,pts=Array.from({length:n},(_,i)=>{const a=-Math.PI/2+2*Math.PI*i/n;return(12+R*Math.cos(a)).toFixed(1)+','+(12+R*Math.sin(a)+(n===3?2:0)).toFixed(1)}).join(' ');return`<svg width="24" height="24" viewBox="0 0 24 24"><polygon points="${pts}" fill="${s.col}55" stroke="${s.col}" stroke-width="1.6"/></svg>`}
+$('solS').innerHTML=KEYS.map(k=>`<button class="opt" data-s="${k}">${iconS(k)}${SOL[k].n.split(' ')[0]}</button>`).join('');
+$('solS').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;S.k=b.dataset.s;S.seed=0;S.t=0;S.play=null;vS.camera.position.set(2.4,2,2.8);buildSolid();infoS()};
+$('tS').oninput=e=>{S.play=null;applyT(+e.target.value,true)};
+$('plS').onclick=()=>{S.play={t0:performance.now(),from:S.t,to:S.t>.5?0:1}};
+$('nxS').onclick=()=>{S.seed=(S.seed||0)+1+Math.floor(Math.random()*1000);const t=S.t;buildSolid();if(t<.5)S.play={t0:performance.now(),from:0,to:1}};
+$('vtS').onclick=()=>{S.mark=!S.mark;markV()};
+$('topS').onclick=()=>{const c=vS.ctl.target,d=vS.camera.position.distanceTo(c);vS.camera.position.set(c.x+.001,c.y+d,c.z);vS.ctl.autoRotate=false};
+$('tbS').innerHTML=`<tr><th>Sólido</th><th>Caras</th><th class="n">C</th><th class="n">V</th><th class="n">A</th><th class="n">Caras por vértice</th><th class="n">Suma en un vértice</th><th>Dual</th></tr>`+
+  KEYS.map(k=>{const s=SOL[k],G=GEO[k];return`<tr><td><b style="color:${s.col}">${s.n.split(' ')[0]}</b></td><td>${s.face}</td><td class="n">${G.F.length}</td><td class="n">${G.V.length}</td><td class="n">${G.E.size}</td><td class="n">${s.k}</td><td class="n">${s.k*ANG(s.poly)}°</td><td>${SOL[s.dual].n.split(' ')[0]}</td></tr>`}).join('')+
+  `<tr><td colspan="8" class="small">En los cinco, V − A + C = 2 (fórmula de Euler). El dual se obtiene poniendo un vértice en el centro de cada cara: el cubo y el octaedro son duales, igual que el dodecaedro y el icosaedro; el tetraedro es dual de sí mismo.</td></tr>`;
+
+/* ---------- plantilla para recortar ---------- */
+function template(){const G=GEO[S.k],M=mats(S.tree,1),P2=G.F.map((f,fi)=>f.map(i=>{const p=G.V[i].clone().applyMatrix4(M[fi]);return[p.x,p.z]}));
+  const all=P2.flat(),mnx=Math.min(...all.map(p=>p[0]))-.35,mxx=Math.max(...all.map(p=>p[0]))+.35,mny=Math.min(...all.map(p=>p[1]))-.35,mxy=Math.max(...all.map(p=>p[1]))+.35;
+  const sc=60,X=p=>((p[0]-mnx)*sc).toFixed(1),Y=p=>((p[1]-mny)*sc).toFixed(1);
+  const tree=new Set();S.tree.edge.forEach(e=>{if(e)tree.add(e[0]<e[1]?e[0]+'-'+e[1]:e[1]+'-'+e[0])});
+  let faces='',tabs='',folds='',cuts='';const done=new Set();
+  G.F.forEach((f,fi)=>{const Q=P2[fi],c=[Q.reduce((s,p)=>s+p[0],0)/Q.length,Q.reduce((s,p)=>s+p[1],0)/Q.length];
+    faces+=`<polygon points="${Q.map(p=>X(p)+','+Y(p)).join(' ')}" fill="${SOL[S.k].col}33"/>`;
+    f.forEach((a,i)=>{const b=f[(i+1)%f.length],key=a<b?a+'-'+b:b+'-'+a,p=Q[i],q=Q[(i+1)%f.length],ln=`<line x1="${X(p)}" y1="${Y(p)}" x2="${X(q)}" y2="${Y(q)}"/>`;
+      if(tree.has(key)){if(!done.has(key)){folds+=ln;done.add(key)}return}
+      cuts+=ln;if(done.has(key))return;done.add(key);
+      const m=[(p[0]+q[0])/2,(p[1]+q[1])/2],d=[m[0]-c[0],m[1]-c[1]],l=Math.hypot(...d),o=[d[0]/l*.18,d[1]/l*.18],u=[(q[0]-p[0])*.18,(q[1]-p[1])*.18];
+      const t=[p,[p[0]+u[0]+o[0],p[1]+u[1]+o[1]],[q[0]-u[0]+o[0],q[1]-u[1]+o[1]],q];tabs+=`<polygon points="${t.map(r=>X(r)+','+Y(r)).join(' ')}" fill="#f1f1f1" stroke="#333" stroke-width="1"/>`})});
+  const W=((mxx-mnx)*sc).toFixed(0),H=((mxy-mny)*sc).toFixed(0);
+  return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${tabs}${faces}<g stroke="#222" stroke-width="1.6">${cuts}</g><g stroke="#555" stroke-width="1.2" stroke-dasharray="6 5">${folds}</g><text x="10" y="${H-10}" font-family="sans-serif" font-size="12" fill="#555">${SOL[S.k].n} · línea llena: cortar · punteada: doblar · solapas grises: pegar</text></svg>`}
+$('tplS').onclick=()=>{$('mdlT').textContent='Plantilla: '+SOL[S.k].n;$('mdlS').innerHTML=template();$('mdl').classList.add('on')};
+$('clT').onclick=()=>$('mdl').classList.remove('on');
+let DL=null;try{if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>DL=d).catch(()=>{})}catch(e){}
+$('dlT').onclick=async()=>{const name=`desarrollo-${S.k}.svg`,svg=template();
+  if(DL){try{await DL.save({filename:name,data:svg})}catch(e){}return}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));a.download=name;document.body.appendChild(a);a.click();a.remove()}catch(e){}};
+
+/* ---------- pestañas y bucle ---------- */
+buildSolid();infoS();
+let aspS=0;
+function loop(now){try{
+  if(!$('p-solidos').hidden){if(aspS!==vS.camera.aspect){aspS=vS.camera.aspect;applyT(S.t,true)}
+    if(S.play){const k=Math.max(0,Math.min(1,(now-S.play.t0)/(reduce?1:2600))),e=k*k*(3-2*k);applyT(S.play.from+(S.play.to-S.play.from)*e,true);if(k>=1)S.play=null}
+    vS.ctl.update();vS.r.render(vS.scene,vS.camera)}
+  }catch(err){console.error(err)}requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
